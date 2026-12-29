@@ -4,6 +4,7 @@ pub mod asus;
 pub mod connector;
 pub mod dbus;
 pub mod device_override;
+pub mod drm;
 pub mod intel;
 pub mod interface;
 pub mod platform;
