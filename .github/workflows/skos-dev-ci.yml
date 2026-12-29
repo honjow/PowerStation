@@ -1,0 +1,26 @@
+name: SKOS PowerStation CI
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 40
+    steps:
+      - name: Install Arch package build dependencies
+        run: pacman -Syu --noconfirm --needed git rust cmake clang dbus pciutils systemd
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run unit tests with locked dependencies
+        run: dbus-run-session -- cargo test --locked
+      - name: Build release binaries
+        run: cargo build --locked --release --target "$(rustc -vV | sed -n 's/^host: //p')"
+      - name: Check packaged installation
+        run: make install PREFIX="$PWD/staging/usr" NO_RELOAD=true
